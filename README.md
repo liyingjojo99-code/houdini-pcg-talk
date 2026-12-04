@@ -1,7 +1,68 @@
-# Houdini PCG case talk
+# AI × Houdini：从自然语言到 Unreal Engine 程序化构建
 
-A 60-minute case presentation with local assets and speaker notes. Open index.html to view offline. Arrow keys navigate; N shows speaker notes on the current screen.
+JoJo / HOST · 2026-12-05 修订 · 22 页 · 60 分钟排练安排。
 
-This is the previously reviewed 26-slide baseline. The content and visual revision is being planned. Web interactions are illustrations and do not control Unreal Engine or Houdini.
+## 打开网页
 
-Project screenshots contain third-party environment assets. No reuse license is granted for those assets. GSAP retains its upstream license header.
+- 观众版：https://liyingjojo99-code.github.io/houdini-pcg-talk/
+- 讲者版：https://liyingjojo99-code.github.io/houdini-pcg-talk/presenter.html
+- 本地工作目录：双击 `打开讲者控制台.cmd`，或打开 `dist/presenter.html`。
+- 离线包：完整解压，再打开根目录 `presenter.html` 或 `打开讲者控制台.cmd`。独立观看可打开 `index.html`。
+
+图片、GSAP、样式、讲稿均随包提供，无需联网、安装 Node 或连接 UE。请保留整个目录，不要只复制 HTML。
+
+## 会场双屏
+
+1. 使用电脑的扩展显示模式。打开讲者版，点击“打开观众窗口”。若浏览器拦截弹窗，允许本站弹窗再点一次。
+2. 把新窗口拖到投影屏，在观众窗口按 F 全屏（也可使用浏览器全屏菜单）。
+3. 留在讲者窗口翻页、读稿和查看现场提示。点击左侧预览里的 A/B 等按钮，会同步到观众窗口。
+4. 计时仅出现在讲者窗口，可开始、暂停、重置；不自动翻页。
+
+右方向键 / PageDown / 空格下一页，左方向键 / PageUp 上一页，Home / End 首尾页。输入框或按钮获得焦点时不拦截键盘本身的操作。讲者页下拉框可跳页。
+
+观众页没有讲稿、计时或演讲开始按钮；N 不会弹出讲者提示。观众窗口关闭后可重新打开；刷新观众窗口会向仍打开的讲者窗口请求当前页和对照状态。讲者页自身刷新后只恢复 URL 页码，互动状态和计时重新开始。
+
+同一浏览器中的讲者页与其打开的观众窗口同步；手机与另一台电脑不会自动同步。投屏请选观众窗口或投影屏，避免共享讲者屏。
+
+## 60 分钟安排
+
+| 时段 | 内容 | 页码 |
+|---|---|---|
+| 0–6 | 个人经历与项目目标 | 1–3 |
+| 6–13 | 和 AI 说清任务、反馈与分工 | 4–5 |
+| 13–30 | 参数、材质、随机和交接 | 6–13 |
+| 30–39 | 摆放规则与现场演示 | 14–15 |
+| 39–45 | 订阅分摊与返工成本 | 16–17 |
+| 45–50 | Skill 与可以复用的做法 | 18–19 |
+| 50–55 | AI 焦虑与收尾 | 20–21 |
+| 55–60 | 问答 | 22 |
+
+这是含指图、切换画面、7 分钟 UE 演示及问答的安排，尚未做整场计时排练。UE 演示顺序参考项目 `outputs/TEAM_ZONES_REHEARSAL.md`；本讲座压缩为当前态→阵营→单项形体→磨损→返回原方案。现场若无法稳定演示，使用第 7、10、12 页并说明是截图/规则示意。
+
+## 内容与成本口径
+
+- 真正的参数生成发生在编辑器内。网页不连接 UE/Houdini，不触发 Cook 或 Generate。
+- 网页 A/B 为预烘焙样件的真实截图。阵营、包围盒、遮罩和 Python 流程图均为教学示意，已在页内标明。
+- 主场景与独立规则图分开；主讲不展示禁区测试。没有宣称多人玩法、任意模型自动适配或量产性能已通过。
+- 最新工程记录确认重启后的配置、冰面独立材质、四把枪网格/材质/实例数保留；普通光照移动和 Play 最终视觉仍待人工验收。
+- 成本采用 11/13–12/4 共 22 个日历日的订阅分摊：Plus 19 天、Pro 3 天，免费重置为 0。Kimi 月付另列，网页制作另列。真实金额及升级抵扣未核实，不提供虚构总价或按 API 价格倒算的“实付”。
+- 讲者页提供不保存、不上传的本地试算字段。填入账单后按周期天数计算；不同币种分别列出，不混加。它是日历分摊估算，不是本项目独占的用量账单。
+
+## 后续补图
+
+这一版使用现有素材，没有打开工程重拍。建议按优先级补：
+
+1. 磨损端肩近景：轻/重同一机位、同一曝光，供第 10 页。
+2. Houdini 联动：参数面板和完整枪形同屏，细/粗两张，供第 8 页；保留可读节点组织局部。
+3. 两队桌面：略俯视三分之四视角，能看清枪与桌面接触，供第 3/15 页。
+4. 真实材质遮罩节点、Python 关键段与原生 PCG 图的可读截图，供第 11/13/14 页。现有示意图可继续保留。
+
+这些素材在原工程聊天中处理，不需要为本版网页启动场景操作。
+
+## 维护与发布
+
+工作目录中的 `slides.py` 是 22 页文案及讲稿的唯一内容源；`build.py` 生成 `dist/index.html`、`presenter.html`、`content.js` 和 `讲者稿.md`。交互和样式分别在 `dist/app.js`、`dist/style.css`。
+
+修改后运行 `python build.py`、`python check_build.py`、`node --check dist/app.js`。双屏交互、图片加载及实际画面仍需浏览器检查。发布目录为独立的 `lecture-github-publish`，只同步静态网页、讲稿和使用说明，不发布会议原文、账单或工程。
+
+HOST 标识由讲者提供。视觉参考其黑白排版和强调色，以及 Marathon 的技术界面节奏，未复制游戏视频画面。GSAP 3.12.5 保留原版权头。场景与桌台包含既有第三方资产，图片用于本项目案例讲解。原私有 Sites 网页保留旧版，本次更新以 GitHub 与离线包为准。

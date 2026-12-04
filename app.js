@@ -1,61 +1,194 @@
 (() => {
   'use strict';
-  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-  const sections=$$('.slide'), lesson=window.LESSON, reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let current=0, timerStart=0, elapsed=0, running=false, toastHandle;
-  const animate=(target,vars)=>{if(window.gsap&&!reduce)gsap.fromTo(target,{autoAlpha:.4,y:8},{autoAlpha:1,y:0,duration:.24,overwrite:true,...vars});};
-  function toast(text){$('#toast').textContent=text;$('#toast').style.display='block';clearTimeout(toastHandle);toastHandle=setTimeout(()=>$('#toast').style.display='none',3500);}
-  function setCurrent(i){
-    current=Math.max(0,Math.min(sections.length-1,i));
-    $('#chapter-label').textContent=lesson[current].chapter;
-    $('#page-number').textContent=String(current+1).padStart(2,'0')+' / '+sections.length;
-    $('#progress-fill').style.transform=`scaleX(${(current+1)/sections.length})`;
-    $('#prev').disabled=current===0;$('#next').disabled=current===sections.length-1;
-    $('#note-title').textContent=lesson[current].title.replaceAll('<br>',' ');
-    $('#note-time').textContent=lesson[current].minutes||lesson[current].chapter;
-    $('#note-body').textContent=lesson[current].notes;
-    $('#note-cue').textContent=lesson[current].cue||'本页不需要修改UE工程。';
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+  const lesson = window.LESSON;
+  const presenting = document.body.classList.contains('presenter');
+  const channel = 'host-lecture-v2';
+  // file:// windows have opaque origins, so trust window handles and validate every payload.
+  const targetOrigin = location.protocol === 'file:' ? '*' : location.origin;
+  const parentWindow = window.opener || (window.parent !== window ? window.parent : null);
+  const allowed = {shape:['length','thickness'],side:['0','1'],wear:['0','1'],zoom:['0','1'],team:['a','b'],pipe:['0','1','2','3','4']};
+  let state = {index:0,shape:'length',side:'0',wear:'0',zoom:'0',team:'a',pipe:'0'};
+  let audienceWindow = null, lastSlide = -1, connected = false;
+  const hashIndex = () => /^#s\d+$/.test(location.hash) ? Math.max(0,Math.min(lesson.length-1,Number(location.hash.slice(2))-1)) : 0;
+  state.index = hashIndex();
+  const send = (w,type,data={}) => { if(w && !w.closed) w.postMessage({channel,type,...data},targetOrigin); };
+  function validState(s) {
+    return s && Number.isInteger(s.index) && s.index>=0 && s.index<lesson.length && Object.entries(allowed).every(([k,v])=>v.includes(s[k]));
   }
-  function go(i){i=Math.max(0,Math.min(sections.length-1,i));sections[i].scrollIntoView({behavior:'instant',block:'start'});setCurrent(i);try{history.replaceState(null,'','#s'+(i+1));}catch{} }
-  let scrollPending=false;
-  addEventListener('scroll',()=>{if(scrollPending)return;scrollPending=true;requestAnimationFrame(()=>{let best=0;sections.forEach((s,i)=>{if(s.getBoundingClientRect().top<=innerHeight*.35)best=i;});setCurrent(best);scrollPending=false;});},{passive:true});
-  $('#prev').onclick=()=>go(current-1);$('#next').onclick=()=>go(current+1);
-  function notes(){const open=$('#notes').hidden;$('#notes').hidden=!open;$('#notes-toggle').setAttribute('aria-expanded',String(open));if(open)$('#notes-close').focus();else $('#notes-toggle').focus();}
-  $('#notes-toggle').onclick=notes;$('#notes-close').onclick=notes;
-  async function fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{toast('浏览器不支持全屏时，可使用 F11。');}}
-  $('#fullscreen').onclick=fullscreen;
-  $('#contents').onclick=()=>$('#toc').showModal();$('#toc-close').onclick=()=>$('#toc').close();
-  $('#toc-list').innerHTML=lesson.map((s,i)=>`<a href="#s${i+1}"><span>${String(i+1).padStart(2,'0')}</span>${s.title.replaceAll('<br>',' ')}</a>`).join('');
-  $$('#toc-list a').forEach((a,i)=>a.onclick=e=>{e.preventDefault();$('#toc').close();go(i);});
-  $$('a[href^="#s"]').filter(a=>!a.closest('#toc')).forEach(a=>a.onclick=e=>{e.preventDefault();go(Number(a.hash.slice(2))-1);});
-  addEventListener('keydown',e=>{
-    if(e.ctrlKey||e.altKey||e.metaKey||e.target.matches('input,textarea,select')||$('#toc').open)return;
-    if(e.key==='Escape'&&!$('#notes').hidden){notes();return;}
-    if(e.key.toLowerCase()==='n'){e.preventDefault();notes();return;}
-    if(e.key.toLowerCase()==='f'){e.preventDefault();fullscreen();return;}
-    if(!$('#notes').hidden)return;
-    if(['ArrowRight','PageDown'].includes(e.key)||e.key===' '&&!e.target.closest('button,a')){e.preventDefault();go(current+1);}
-    if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(current-1);}
-    if(e.key==='Home'){e.preventDefault();go(0);}if(e.key==='End'){e.preventDefault();go(sections.length-1);}
+  function dispatch(key,value) {
+    if(key==='index') {
+      if(!Number.isInteger(value)) return;
+      state.index = Math.max(0,Math.min(lesson.length-1,value));
+    } else {
+      if(!Object.hasOwn(allowed,key) || !allowed[key].includes(value)) return;
+      state[key]=value;
+      if(key==='shape') state.side='0';
+    }
+    render();
+    if(presenting) broadcast();
+    else send(parentWindow,'action',{key,value});
+  }
+  function broadcast() {
+    send($('#preview')?.contentWindow,'state',{state});
+    send(audienceWindow,'state',{state});
+  }
+  addEventListener('message',event=>{
+    if(location.protocol!=='file:' && event.origin!==location.origin) return;
+    const msg=event.data;
+    if(!msg || msg.channel!==channel) return;
+    if(presenting) {
+      if(event.source!==$('#preview').contentWindow && event.source!==audienceWindow) return;
+      if(msg.type==='ready') {
+        if(event.source===audienceWindow) {connected=true;connection();}
+        send(event.source,'state',{state});
+      } else if(msg.type==='action') dispatch(msg.key,msg.value);
+    } else if(event.source===parentWindow && msg.type==='state' && validState(msg.state)) {
+      state={...msg.state}; render();
+    }
   });
-  $('#timer').onclick=()=>{if(running){elapsed+=Date.now()-timerStart;running=false;}else{timerStart=Date.now();running=true;}renderTimer();};
-  function renderTimer(){if(!running&&!elapsed)return;const seconds=Math.floor((elapsed+(running?Date.now()-timerStart:0))/1000);$('#timer').textContent=(running?'':'暂停 ')+String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');}
-  setInterval(renderTimer,1000);
-  let kind='length',side=0;
-  function updateShape(){const box=$('[data-compare="shape"]');box.querySelector('img').src=`media/lecture_compare_${kind}_${side}.png`;box.querySelector('img').alt=(kind==='length'?'长度':'粗细')+'对比'+(side?'B':'A');box.querySelector('output').textContent=kind==='length'?(side?'长枪管 · .85':'短枪管 · .45'):(side?'粗枪管 · 1.35':'细枪管 · .75');$$('[data-shape]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.shape===kind)));$$('[data-side]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.side)===side)));animate(box.querySelector('img'),{});}
-  $$('[data-shape]').forEach(b=>b.onclick=()=>{kind=b.dataset.shape;side=0;updateShape();});
-  $$('[data-side]').forEach(b=>b.onclick=()=>{side=Number(b.dataset.side);updateShape();});
-  $$('[data-wear]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.wear),img=$('[data-compare="wear"] img');img.src=`media/lecture_compare_wear_${i}.png`;img.alt=i?'重磨损同机位样件':'轻磨损同机位样件';$$('[data-wear]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));animate(img,{});});
-  const pipeText=['参数：使用已测试的范围，同时记录需要保持的值。','HDA Cook：检查几何、装配与有限参数变化。','Bake：核对九个角色的分槽，确认每个槽都有对应的面。','UE材质：恢复正确引用，检查磨损坐标与尺寸适配。','PCG：检查实际生成的数量、区域归属，以及枪是否放得下。'];
-  let pipeTimers=[];
-  function selectPipe(i){$$('[data-pipe]').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));$('.pipeline-readout').textContent=pipeText[i];animate($('.pipeline-readout'),{});}
-  $$('[data-pipe]').forEach(b=>b.onclick=()=>{pipeTimers.forEach(clearTimeout);selectPipe(Number(b.dataset.pipe));});
-  $('#play-pipeline').onclick=()=>{pipeTimers.forEach(clearTimeout);if(reduce){selectPipe(4);return;}selectPipe(0);pipeTimers=[1,2,3,4].map(i=>setTimeout(()=>selectPipe(i),i*650));};
-  $$('[data-team-seed]').forEach(b=>b.onclick=()=>{const seed=Number(b.dataset.teamSeed),swap=seed===43;$('#west').className='station '+(swap?'orange':'olive');$('#east').className='station '+(swap?'olive':'orange');$('#west strong').textContent=swap?'橙色':'橄榄';$('#east strong').textContent=swap?'橄榄':'橙色';$('.team-demo output').textContent='规则示意 · 当前 Seed'+seed;$$('[data-team-seed]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));animate($('.middle-stations'),{});});
-  const channelText=['中区阵营改变时，灯色一起切换；造型、磨损档和摆放保持原样。','长度需要重新Cook。根部装配、材料映射与桌面容纳都要重新检查。','粗细需要重新Cook。外壳、内套和接头保持合理的包围关系。','磨损切换轻／重材质配置，复用当前网格。','线束变化需要重新Cook，使用已经测试的线束预设与合法范围。','摆放复用网格。小幅角度变化后仍检查完整包围盒。'];
-  $$('[data-channel]').forEach(b=>b.onclick=()=>{$$('[data-channel]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('.channel-readout').textContent=channelText[Number(b.dataset.channel)];animate($('.channel-readout'),{});});
-  $$('[data-outcome]').forEach(b=>b.onclick=()=>{const pass=b.dataset.outcome==='pass';$('#candidate-status').textContent=pass?'检查通过':'检查失败';$('.commit-result').textContent=pass?'检查通过，切换到新结果':'检查未通过，继续显示原来的4把枪';$('.candidate').style.borderColor=pass?'var(--accent)':'var(--orange)';animate($('.commit-result'),{});});
-  setCurrent(0);const hash=Number(location.hash.replace('#s',''));if(Number.isInteger(hash)&&hash>0&&hash<=sections.length)requestAnimationFrame(()=>go(hash-1));
-  if(window.gsap&&!reduce){gsap.from('.hero h1',{y:24,autoAlpha:0,duration:.7,ease:'power3.out'});gsap.from('.hero .lead,.cover-facts,.hero a.primary',{y:12,autoAlpha:0,duration:.5,stagger:.09,delay:.25});gsap.from('.cover-visual img',{scale:1.04,duration:1.05,ease:'power2.out'});}
-  window.lecture={go,get current(){return current;},count:sections.length};
+
+  const imageCache=new Map(), imageRequests=new WeakMap();
+  function prepareImage(src) {
+    if(!imageCache.has(src)) {
+      const promise = new Promise((resolve,reject)=>{
+        const img=new Image();
+        img.onload=()=>img.decode().then(()=>resolve(img)).catch(reject);
+        img.onerror=()=>reject(new Error('image load failed'));
+        img.src=src;
+      }).catch(error=>{imageCache.delete(src);throw error;});
+      imageCache.set(src,promise);
+    }
+    return imageCache.get(src);
+  }
+  async function swapImage(selector,src,label,statusSelector) {
+    const img=$(selector), output=$(statusSelector);
+    if(img.dataset.request===src && img.dataset.loaded===src) {output.textContent=label;return;}
+    const request={}; imageRequests.set(img,request); img.dataset.request=src;
+    output.textContent='正在准备画面…';
+    try {
+      await prepareImage(src);
+      if(imageRequests.get(img)!==request) return;
+      img.src=src; img.alt=label; img.dataset.loaded=src; output.textContent=label;
+    } catch {
+      if(imageRequests.get(img)===request) output.textContent='这张图片未能载入，仍保留上一张。请再次点击重试。';
+    }
+  }
+  const pipelineText=[
+    '先用 Seed、补给位置和控制项算出 u，再映射到已经选好的尺寸范围。',
+    'Houdini 按参数重新计算几何。先看形体和装配关系，再继续交接。',
+    '把计算结果交成 UE 网格资产。Cook 和 Bake 分开，方便定位问题。',
+    '核对每个材质槽对应的面和 UE 材质，确认玻璃、涂层没有接错。',
+    'PCG 生成候选实例，检查数量、网格、材质与桌面容纳。通过后再替换原来的结果。'
+  ];
+  function renderAudience() {
+    const changed=lastSlide!==state.index;
+    $$('.slide').forEach((el,i)=>{el.hidden=i!==state.index;});
+    const active=$$('.slide')[state.index];
+    document.body.classList.toggle('on-light',active.classList.contains('light'));
+    $('#page-label').textContent=`${String(state.index+1).padStart(2,'0')} / ${lesson.length}`;
+    $$('[data-set]').forEach(b=>b.setAttribute('aria-pressed',String(state[b.dataset.set]===b.dataset.value)));
+    const label=state.shape==='length'?(state.side==='0'?'A · 短枪管':'B · 长枪管'):(state.side==='0'?'A · 细枪管':'B · 粗枪管');
+    swapImage('.shape-photo img',`media/lecture_compare_${state.shape}_${state.side}.png`,label,'#shape-status');
+    swapImage('.wear-photo img',`media/lecture_compare_wear_${state.wear}.png`,state.wear==='0'?'轻磨损':'重磨损','#wear-status');
+    $('.wear-photo').classList.toggle('zoomed',state.zoom==='1');
+    const swapped=state.team==='b';
+    $('#west').className='station '+(swapped?'orange':'green');
+    $('#west').textContent='中区西 · '+(swapped?'橙队':'绿队');
+    $('#east').className='station '+(swapped?'green':'orange');
+    $('#east').textContent='中区东 · '+(swapped?'绿队':'橙队');
+    $('#pipe-readout').textContent=pipelineText[Number(state.pipe)];
+    if(changed) {
+      window.scrollTo(0,0);
+      if(window.gsap && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        gsap.killTweensOf('[data-enter]');
+        gsap.fromTo(active.querySelectorAll('[data-enter]'),{y:12,opacity:.5},{y:0,opacity:1,duration:.35,stagger:.05,ease:'power2.out',clearProps:'transform,opacity'});
+      }
+    }
+  }
+  function renderPresenter() {
+    const item=lesson[state.index];
+    $('#slide-select').value=String(state.index);
+    $('#speaker-page').textContent=`${String(state.index+1).padStart(2,'0')} / ${lesson.length} · ${item.chapter}`;
+    $('#speaker-title').textContent=item.title.replaceAll('<br>','');
+    $('#speaker-notes').replaceChildren(...item.notes.split('\n\n').map(p=>{const el=document.createElement('p');el.textContent=p;return el;}));
+    $('#cue').textContent=item.cue;
+    const start=lesson.slice(0,state.index).reduce((n,s)=>n+s.minutes,0);
+    $('#timing').textContent=`建议 ${start}–${start+item.minutes} 分钟 · 本页 ${item.minutes} 分钟`;
+    $('#next-title').textContent=lesson[state.index+1]?.title.replaceAll('<br>','')||'分享结束';
+    if(lastSlide!==state.index) $('.script-column').scrollTop=0;
+  }
+  function render() {
+    if(presenting) renderPresenter(); else renderAudience();
+    lastSlide=state.index;
+    const hash='#s'+(state.index+1);
+    if(location.hash!==hash) history.replaceState(null,'',hash);
+    $$('[data-nav="prev"]').forEach(b=>b.disabled=state.index===0);
+    $$('[data-nav="next"]').forEach(b=>b.disabled=state.index===lesson.length-1);
+  }
+  function connection() {
+    $('#connection').textContent=audienceWindow && !audienceWindow.closed?(connected?'观众窗口已连接':'正在连接观众窗口…'):'观众窗口未打开';
+  }
+  function fullscreen() {
+    const promise=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+    promise?.catch(()=>{ if($('#fullscreen')) $('#fullscreen').title='浏览器未允许全屏，可使用浏览器的全屏菜单。'; });
+  }
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    if(b.dataset.nav) dispatch('index',state.index+(b.dataset.nav==='next'?1:-1));
+    if(b.dataset.set) dispatch(b.dataset.set,b.dataset.value);
+  });
+  addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.altKey||e.metaKey||e.target.closest('input,select,textarea,button,a,summary')) return;
+    if(['ArrowRight','PageDown',' '].includes(e.key)) {e.preventDefault();dispatch('index',state.index+1);}
+    if(['ArrowLeft','PageUp'].includes(e.key)) {e.preventDefault();dispatch('index',state.index-1);}
+    if(e.key==='Home') {e.preventDefault();dispatch('index',0);}
+    if(e.key==='End') {e.preventDefault();dispatch('index',lesson.length-1);}
+    if(e.key.toLowerCase()==='f'&&!presenting) {e.preventDefault();fullscreen();}
+  });
+  addEventListener('hashchange',()=>dispatch('index',hashIndex()));
+  if(presenting) {
+    $('#slide-select').replaceChildren(...lesson.map((s,i)=>{const o=document.createElement('option');o.value=i;o.textContent=`${i+1}. ${s.title.replaceAll('<br>','')}`;return o;}));
+    $('#slide-select').onchange=e=>dispatch('index',Number(e.target.value));
+    $('#open-audience').onclick=()=>{
+      connected=false;
+      audienceWindow=window.open('index.html?linked=1#s'+(state.index+1),'host-lecture-audience');
+      connection();
+      if(!audienceWindow) $('#connection').textContent='窗口被拦截，请允许本站弹出窗口后重试。';
+      broadcast();
+    };
+    $('#preview').addEventListener('load',broadcast);
+    function sizePreview() {
+      const box=$('.preview-wrap'), scale=box.clientWidth/1440;
+      box.style.height=900*scale+'px';
+      $('#preview').style.transform=`scale(${scale})`;
+    }
+    new ResizeObserver(sizePreview).observe($('.preview-wrap')); sizePreview();
+    let elapsed=0, started=0, running=false;
+    const drawTimer=()=>{
+      const seconds=Math.floor((elapsed+(running?Date.now()-started:0))/1000);
+      $('#clock').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+      $('#timer-toggle').textContent=running?'暂停计时':elapsed?'继续计时':'开始计时';
+    };
+    $('#timer-toggle').onclick=()=>{if(running) elapsed+=Date.now()-started;else started=Date.now();running=!running;drawTimer();};
+    $('#timer-reset').onclick=()=>{elapsed=0;running=false;drawTimer();};
+    setInterval(()=>{drawTimer();connection();},1000);
+    $$('.cost-inputs input').forEach(el=>el.addEventListener('input',()=>{
+      const number=id=>{const el=$(id);return el.value!==''&&el.validity.valid?Number(el.value):null;};
+      const p=number('#plus-price'), pro=number('#pro-price'), days=number('#cycle-days'), k=number('#kimi-price'), kd=number('#kimi-days');
+      const parts=[];
+      if(p!==null&&pro!==null&&days>0) parts.push(`ChatGPT 日期分摊：S$ ${((p*19+pro*3)/days).toFixed(2)}`);
+      if(k!==null&&kd!==null&&days>0) parts.push(`Kimi 日期分摊：¥ ${(k*kd/days).toFixed(2)}`);
+      $('#cost-result').textContent=parts.length?parts.join('；')+'。未扣升级抵扣，未分配其他项目占用。':'请填写有效金额和周期天数。';
+    }));
+  } else {
+    document.body.classList.toggle('linked',new URLSearchParams(location.search).has('linked'));
+    document.body.classList.toggle('is-preview',new URLSearchParams(location.search).has('preview'));
+    $('#fullscreen').onclick=fullscreen;
+    ['length_0','length_1','thickness_0','thickness_1','wear_0','wear_1'].forEach(name=>prepareImage(`media/lecture_compare_${name}.png`).catch(()=>{}));
+    send(parentWindow,'ready');
+  }
+  render();
+  window.lecture={go:i=>dispatch('index',i),get current(){return state.index;},get state(){return {...state};},count:lesson.length};
 })();
