@@ -1,114 +1,111 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="JoJo 分享 AI 协作、Houdini 参数化建模与 Unreal Engine 场景生成的真实制作过程。"><meta name="theme-color" content="#111310"><title>AI × Houdini · JoJo / HOST</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css?v=host-20261205"></head><body class="audience"><main id="deck"><a class="skip" href="#title-1">跳到演讲内容</a><section class="slide cover" id="s1" aria-labelledby="title-1" ><div class="wrap">
-      <div class="slide-top"><span>HOST / JOJO</span><span>分享 / 2026</span></div>
-      <header data-enter><h1 id="title-1">AI × Houdini</h1><p class="lead">从自然语言到 Unreal Engine<br>程序化构建</p></header>
-      <div class="slide-body" data-enter><div class="hero-composition"><div class="hero-sign"><img class="host-logo" src="media/host-logo.png" alt="HOST 活动标识"><p>JoJo / 李映娇</p><span>一次从美术工作出发的尝试</span></div><figure class="photo hero-photo"><img src="media/lecture_compare_thickness_1.png" alt="项目中的科幻枪械样件" width="1280" height="720" decoding="async"><figcaption>本次项目 · UE 实际截图</figcaption></figure></div></div>
-      <div class="folio"><span>AI × HOUDINI</span><span>01 / 22</span></div>
-    </div></section><section class="slide light" id="s2" aria-labelledby="title-2" hidden><div class="wrap">
-      <div class="slide-top"><span>HOST / JOJO</span><span>从美术工作出发</span></div>
+<!doctype html><html lang="zh-CN" data-type="software"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="page-type" content="software"><meta name="site-kind" content="gaming"><meta name="description" content="李映娇分享 AI 协作、Houdini 参数化建模与 Unreal Engine 场景生成的真实制作过程。"><meta name="theme-color" content="#07090b"><meta property="og:title" content="AI × Houdini · 李映娇"><meta property="og:description" content="从自然语言到 Unreal Engine 程序化构建。一个真实项目里的尝试与取舍。"><title>AI × Houdini · 李映娇</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css?v=fui-20261205"><link rel="stylesheet" href="fui.css?v=fui-20261205"></head><body class="audience"><a class="skip" href="#title-1">跳到演讲内容</a>
+<nav class="story-nav" aria-label="章节导航"><a class="nav-mark" href="#s1" aria-label="回到封面"><span aria-hidden="true">▧</span> AI / PCG</a><div class="chapter-links"><a href="#s3">想法</a><a href="#s7">变化</a><a href="#s13">交接</a><a href="#s16">代价</a><a href="#s18">思考</a></div><button id="view-mode">演讲模式 ↗</button><div class="scroll-progress" aria-hidden="true"></div></nav>
+<main id="deck"><section class="slide cover" id="s1" aria-labelledby="title-1"><div class="wrap">
+      <div class="slide-top"><span>01 / 21</span><span>分享 / 2026</span></div>
+      <header data-enter><h1 id="title-1">AI ×<br>Houdini</h1><p class="lead">从自然语言到 Unreal Engine<br>程序化构建</p></header>
+      <div class="slide-body" data-enter><div class="hero-scene"><img src="media/ue-south.png" alt="UE 项目中橙队枪械近景，枪身与枪口完整入镜"><div class="hero-shade"></div></div><div class="hero-signal" aria-hidden="true"><span></span><span></span><span></span></div><div class="hero-sign"><p>李映娇</p><span>AI × HOUDINI × UE</span></div><div class="hero-index" aria-hidden="true">01—21<br>FIELD NOTES / 2026</div></div>
+      <div class="folio"><span>AI × HOUDINI × UE</span><span>01 / 21</span></div>
+    </div></section><section class="slide light" id="s2" aria-labelledby="title-2"><div class="wrap">
+      <div class="slide-top"><span>02 / 21</span><span>从美术工作出发</span></div>
       <header data-enter><h2 id="title-2">做完一个资产，<br>然后呢？</h2><p class="lead">我开始关心，它能不能继续被调整、被使用。</p></header>
-      <div class="slide-body" data-enter><div class="intro-layout"><div class="name-block">JoJo<span>3D 角色美术</span></div><div><div class="line-list"><div><b>起点</b><p>英国提赛德大学 · Visual Effects</p></div><div><b>工作经历</b><p>上海祖龙游戏<br>《以闪亮之名》 / 《阿凡达：重返潘多拉》</p></div><div><b>这次想试的事</b><p>让一个做好的模型，能继续长出不同的版本。</p></div></div></div></div></div>
-      <div class="folio"><span>AI × HOUDINI</span><span>02 / 22</span></div>
-    </div></section><section class="slide " id="s3" aria-labelledby="title-3" hidden><div class="wrap">
-      <div class="slide-top"><span>HOST / JOJO</span><span>先看想做什么</span></div>
-      <header data-enter><h2 id="title-3">两队从两端出发，<br>中间值得去争。</h2><p class="lead">补给点的变化，围绕这个空间想法来做。</p></header>
-      <div class="slide-body" data-enter><div class="duo"><figure class="photo "><img src="media/lecture_zone_North_0.png" alt="绿队固定补给区" width="1280" height="720" decoding="async"><figcaption>绿队 · 固定一端</figcaption></figure><figure class="photo "><img src="media/lecture_zone_South_0.png" alt="橙队固定补给区" width="1280" height="720" decoding="async"><figcaption>橙队 · 固定另一端</figcaption></figure></div><div class="caption-strip"><span>中区归属可以变</span><span>枪和灯的颜色一起变</span><span>长短、粗细、磨损各自控制</span></div></div>
-      <div class="folio"><span>AI × HOUDINI</span><span>03 / 22</span></div>
-    </div></section><section class="slide light" id="s4" aria-labelledby="title-4" hidden><div class="wrap">
-      <div class="slide-top"><span>HOST / JOJO</span><span>和 AI 开始合作</span></div>
-      <header data-enter><h2 id="title-4">第一步，先把要做的事说清楚。</h2><p class="lead">先跑通一个小范围，再往里面加细节。</p></header>
-      <div class="slide-body" data-enter><div class="brief-example"><span class="micro">这次的任务</span><p>做一把能调整长短和粗细的枪，<br>放进 UE，按两队的规则摆在桌上。</p></div><div class="line-list"><div><b>先做到哪里</b><p>一个模型能变，一次交接能通，一个补给点能放下。</p></div><div><b>再往哪里加</b><p>装配细节、磨损、分区，以及彼此独立的控制。</p></div></div></div>
-      <div class="folio"><span>AI × HOUDINI</span><span>04 / 22</span></div>
-    </div></section><section class="slide " id="s5" aria-labelledby="title-5" hidden><div class="wrap">
-      <div class="slide-top"><span>HOST / JOJO</span><span>AI 怎么配合我</span></div>
-      <header data-enter><h2 id="title-5">把反馈说到它能改的地方。</h2><p class="lead">“不好看”之后，还需要再说一句。</p></header>
-      <div class="slide-body" data-enter><div class="feedback"><div><span>最初的反馈</span><p>这个接头不太对。</p></div><div><span>继续说清楚</span><p>金属过渡套要露出来，<br>接缝保留，外壳包住它。</p></div></div><div class="handoff"><b>我看图、定方向</b><span>→</span><b>Codex 拆任务、复核</b><span>→</span><b>Kimi 做限定范围的工作</b></div><p class="small-note">同一个场景，一次只交给一个执行者。</p></div>
-      <div class="folio"><span>AI × HOUDINI</span><span>05 / 22</span></div>
-    </div></section><section class="slide light" id="s6" aria-labelledby="title-6" hidden><div class="wrap">
-      <div class="slide-top"><span>HOST / JOJO</span><span>把想法交给软件</span></div>
-      <header data-enter><h2 id="title-6">Houdini 做模型怎么变，<br>UE 做它进场景后的样子。</h2><p class="lead">HDA 把这套做法包起来，把需要调整的参数留在外面。</p></header>
-      <div class="slide-body" data-enter><div class="tool-flow"><article><span>HOUDINI</span><h3>做出变化的关系</h3><p>长短、粗细<br>部件怎样跟随</p></article><div class="connector">HDA →</div><article><span>UNREAL ENGINE</span><h3>接住模型和规则</h3><p>材质、场景<br>PCG 放置实例</p></article></div><p class="small-note">本案例在编辑器内调整和生成。</p></div>
-      <div class="folio"><span>AI × HOUDINI</span><span>06 / 22</span></div>
-    </div></section><section class="slide " id="s7" aria-labelledby="title-7" hidden><div class="wrap">
-      <div class="slide-top"><span>HOST / JOJO</span><span>参数为什么这样定</span></div>
+      <div class="slide-body" data-enter><div class="orbit-art" aria-hidden="true"><div></div><div></div><div></div><div></div><div></div><i></i></div></div>
+      <div class="folio"><span>AI × HOUDINI × UE</span><span>02 / 21</span></div>
+    </div></section><section class="slide " id="s3" aria-labelledby="title-3"><div class="wrap">
+      <div class="slide-top"><span>03 / 21</span><span>空间与规则</span></div>
+      <header data-enter><h2 id="title-3">先看想做什么？</h2><p class="lead">两队从两端出发争夺中心区域</p></header>
+      <div class="slide-body" data-enter><div class="duo"><figure class="photo "><img src="media/ue-north.png" alt="绿队固定补给区" width="1280" height="720" decoding="async"><figcaption>绿队 · 固定一端</figcaption></figure><figure class="photo "><img src="media/ue-south.png" alt="橙队固定补给区" width="1280" height="720" decoding="async"><figcaption>橙队 · 固定另一端</figcaption></figure></div><div class="caption-strip"><span>中区归属可以变</span><span>枪和灯的颜色一起变</span><span>长短、粗细、磨损各自控制</span></div></div>
+      <div class="folio"><span>AI × HOUDINI × UE</span><span>03 / 21</span></div>
+    </div></section><section class="slide light" id="s4" aria-labelledby="title-4"><div class="wrap">
+      <div class="slide-top"><span>04 / 21</span><span>和 AI 开始合作</span></div>
+      <header data-enter><h2 id="title-4">设立项目范围</h2><p class="lead">先尝试描述清楚自己想做的事吧</p></header>
+      <div class="slide-body" data-enter><div class="scope-number" aria-hidden="true">01<span>→</span>∞</div><div class="line-list"><div><b>先做到哪里</b><p>一个模型可以形变，一次交接能跑通，一个模块能运行</p></div><div><b>再往哪里加</b><p>装配细节、磨损、分区，以及彼此独立的控制。</p></div></div></div>
+      <div class="folio"><span>AI × HOUDINI × UE</span><span>04 / 21</span></div>
+    </div></section><section class="slide " id="s5" aria-labelledby="title-5"><div class="wrap">
+      <div class="slide-top"><span>05 / 21</span><span>AI 怎么配合我</span></div>
+      <header data-enter><h2 id="title-5">你给出的修改意见<br>AI 真的听懂了吗？</h2><p class="lead">“不好看”之后，还需要再说一句。</p></header>
+      <div class="slide-body" data-enter><div class="feedback"><div><span>最初的反馈</span><p>这个接口不太对。</p></div><div><span>继续说清楚</span><p>金属过渡套要露出来，<br>接缝保留，外壳包住它。</p></div></div><div class="handoff"><b>我看图、定方向</b><span>→</span><b>Codex 拆任务、复核</b><span>→</span><b>Kimi 做限定范围的工作</b></div><p class="small-note">同一个场景，一次只交给一个执行者。</p></div>
+      <div class="folio"><span>AI × HOUDINI × UE</span><span>05 / 21</span></div>
+    </div></section><section class="slide light" id="s6" aria-labelledby="title-6"><div class="wrap">
+      <div class="slide-top"><span>06 / 21</span><span>把想法交给软件</span></div>
+      <header data-enter><h2 id="title-6">两个软件的桥怎么搭建？</h2><p class="lead">HDA 把这套做法包起来，把需要调整的参数留在外面。</p></header>
+      <div class="slide-body" data-enter><div class="bridge-grid"><article><h3>做出变化的关系</h3><figure class="photo "><img src="media/houdini-controls.png" alt="Houdini 当前模型与 HDA 形体控制同屏" width="1280" height="720" decoding="async"><figcaption>Houdini · 当前模型与参数面板</figcaption></figure></article><div class="connector">HDA →</div><article><h3>承接模型和规则</h3><figure class="photo "><img src="media/ue-north.png" alt="UE 中承接的枪械与场景" width="1280" height="720" decoding="async"><figcaption>Unreal Engine · 当前主场景</figcaption></figure></article></div><p class="small-note">本案例在编辑器内调整和生成。</p></div>
+      <div class="folio"><span>AI × HOUDINI × UE</span><span>06 / 21</span></div>
+    </div></section><section class="slide " id="s7" aria-labelledby="title-7"><div class="wrap">
+      <div class="slide-top"><span>07 / 21</span><span>参数为什么这样定</span></div>
       <header data-enter><h2 id="title-7">我希望它变化以后，<br>还是一把好看的枪。</h2><p class="lead">范围来自造型上的取舍。</p></header>
       <div class="slide-body" data-enter><div class="comparison"><div class="switches"><button data-set="shape" data-value="length" aria-pressed="false">比较长短</button><button data-set="shape" data-value="thickness" aria-pressed="false">比较粗细</button></div><div class="switches"><button data-set="side" data-value="0" aria-pressed="false">A</button><button data-set="side" data-value="1" aria-pressed="false">B</button></div><figure class="photo shape-photo"><img src="media/lecture_compare_length_0.png" alt="短枪管对照" width="1280" height="720" decoding="async"><figcaption>预烘焙样件截图 · 网页切换画面</figcaption></figure><output class="image-status" id="shape-status" aria-live="polite">A · 短枪管</output></div></div>
-      <div class="folio"><span>AI × HOUDINI</span><span>07 / 22</span></div>
-    </div></section><section class="slide light" id="s8" aria-labelledby="title-8" hidden><div class="wrap">
-      <div class="slide-top"><span>HOST / JOJO</span><span>变化要有关系</span></div>
+      <div class="folio"><span>AI × HOUDINI × UE</span><span>07 / 21</span></div>
+    </div></section><section class="slide light" id="s8" aria-labelledby="title-8"><div class="wrap">
+      <div class="slide-top"><span>08 / 21</span><span>变化要有关系</span></div>
       <header data-enter><h2 id="title-8">枪管变粗，<br>接头和能量管怎么办？</h2><p class="lead">先确定谁要跟着变，谁应该保持原来的尺寸。</p></header>
-      <div class="slide-body" data-enter><div class="relation-board"><div class="source-token">枪管粗细</div><div class="relation-path"></div><div class="relation-ends"><div>外壳与内套<span>包围关系跟着调整</span></div><div>接头与能量管<span>连接位置跟着移动</span></div><div>小零件<span>按设计决定是否缩放</span></div></div></div><p class="diagram-caption">关系示意 · 不是 Houdini 节点截图</p></div>
-      <div class="folio"><span>AI × HOUDINI</span><span>08 / 22</span></div>
-    </div></section><section class="slide " id="s9" aria-labelledby="title-9" hidden><div class="wrap">
-      <div class="slide-top"><span>HOST / JOJO</span><span>模型交接</span></div>
+      <div class="slide-body" data-enter><div class="node-feature"><figure class="photo "><img src="media/houdini-linkage.png" alt="Houdini 当前枪管轮廓、旋转成型与放置节点" width="1280" height="720" decoding="async"><figcaption>2026-12-05 · 当前 HDA 节点局部</figcaption></figure><div><div class="relation-board"><div class="source-token">枪管粗细</div><div class="relation-path"></div><div class="relation-ends"><div>外壳与内套<span>包围关系跟着调整</span></div><div>接头与能量管<span>连接位置跟着移动</span></div><div>小零件<span>按设计决定是否缩放</span></div></div></div></div></div></div>
+      <div class="folio"><span>AI × HOUDINI × UE</span><span>08 / 21</span></div>
+    </div></section><section class="slide " id="s9" aria-labelledby="title-9"><div class="wrap">
+      <div class="slide-top"><span>09 / 21</span><span>模型交接</span></div>
       <header data-enter><h2 id="title-9">重新导出以后，<br>玻璃还得是玻璃。</h2><p class="lead">这把枪约定了 9 个材质槽。</p></header>
-      <div class="slide-body" data-enter><div class="material-slots"><div><span>01</span>涂层</div><div><span>02</span>深色金属</div><div><span>03</span>结构金属</div><div><span>04</span>能源管</div><div><span>05</span>橡胶</div><div><span>06</span>能源芯</div><div><span>07</span>黑色线束</div><div><span>08</span>强调线束</div><div><span>09</span>玻璃</div></div><div class="drawcall"><b>Draw Call</b><p>可以先理解成一次“请绘制这批内容”的提交。材质分得越碎，绘制工作往往越多。</p><small>实际调用数受实例合批、渲染通道等影响；本项目尚未完成材质槽合并与量产性能评估。</small></div></div>
-      <div class="folio"><span>AI × HOUDINI</span><span>09 / 22</span></div>
-    </div></section><section class="slide " id="s10" aria-labelledby="title-10" hidden><div class="wrap">
-      <div class="slide-top"><span>HOST / JOJO</span><span>人的审美在哪里</span></div>
+      <div class="slide-body" data-enter><div class="material-feature"><figure class="photo "><img src="media/wear-heavy.png" alt="项目 UE 实际材质样件" width="1280" height="720" decoding="async"><figcaption>UE 实际渲染 · 材质交接样件</figcaption></figure><div class="material-slots"><div><span>01</span>涂层</div><div><span>02</span>深色金属</div><div><span>03</span>结构金属</div><div><span>04</span>能源管</div><div><span>05</span>橡胶</div><div><span>06</span>能源芯</div><div><span>07</span>黑色线束</div><div><span>08</span>强调线束</div><div><span>09</span>玻璃</div></div></div><div class="drawcall"><b>Draw Call</b><p>可以先理解成一次“请绘制这批内容”的提交。材质分得越碎，绘制工作往往越多。</p><small>实际调用数受实例合批、渲染通道等影响；本项目尚未完成材质槽合并与量产性能评估。</small></div></div>
+      <div class="folio"><span>AI × HOUDINI × UE</span><span>09 / 21</span></div>
+    </div></section><section class="slide " id="s10" aria-labelledby="title-10"><div class="wrap">
+      <div class="slide-top"><span>10 / 21</span><span>人的审美在哪里</span></div>
       <header data-enter><h2 id="title-10">磨损加重了，<br>为什么还是不对？</h2><p class="lead">我想要的是用旧的感觉，要从结构和使用位置去看。</p></header>
-      <div class="slide-body" data-enter><div class="comparison wear-comparison"><div class="switches"><button data-set="wear" data-value="0" aria-pressed="false">轻磨损</button><button data-set="wear" data-value="1" aria-pressed="false">重磨损</button></div><div class="switches"><button data-set="zoom" data-value="0" aria-pressed="false">看整把枪</button><button data-set="zoom" data-value="1" aria-pressed="false">放大现有画面</button></div><figure class="photo wear-photo"><img src="media/lecture_compare_wear_0.png" alt="轻磨损枪械对照" width="1280" height="720" decoding="async"><figcaption>现有截图 · 放大仅改变网页观看范围</figcaption></figure><output class="image-status" id="wear-status" aria-live="polite">轻磨损</output></div></div>
-      <div class="folio"><span>AI × HOUDINI</span><span>10 / 22</span></div>
-    </div></section><section class="slide light" id="s11" aria-labelledby="title-11" hidden><div class="wrap">
-      <div class="slide-top"><span>HOST / JOJO</span><span>把一个概念讲明白</span></div>
+      <div class="slide-body" data-enter><div class="comparison wear-comparison"><div class="switches"><button data-set="wear" data-value="0" aria-pressed="false">轻磨损</button><button data-set="wear" data-value="1" aria-pressed="false">重磨损</button></div><div class="switches"><button data-set="zoom" data-value="0" aria-pressed="false">看整把枪</button><button data-set="zoom" data-value="1" aria-pressed="false">看端肩近景</button></div><figure class="photo wear-photo"><img src="media/wear-light.png" alt="轻磨损枪械对照" width="1280" height="720" decoding="async"><figcaption>UE 材质样件与端肩近景 · 项目实际渲染记录</figcaption></figure><output class="image-status" id="wear-status" aria-live="polite">轻磨损</output></div></div>
+      <div class="folio"><span>AI × HOUDINI × UE</span><span>10 / 21</span></div>
+    </div></section><section class="slide light" id="s11" aria-labelledby="title-11"><div class="wrap">
+      <div class="slide-top"><span>11 / 21</span><span>把一个概念讲明白</span></div>
       <header data-enter><h2 id="title-11">这块磨损，<br>为什么能留在这个位置？</h2><p class="lead">用坐标找到位置，用遮罩决定哪里出现。</p></header>
       <div class="slide-body" data-enter><div class="mask-diagram"><div><span class="micro">位置</span><svg viewBox="0 0 340 170" role="img" aria-label="局部坐标示意"><path d="M55 135H290M55 135V22M55 135L15 160"/><text x="295" y="140">X</text><text x="45" y="20">Z</text><rect x="95" y="60" width="190" height="42" rx="9"/><path class="accent-stroke" d="M248 53V109"/></svg><p>先知道这里是哪一段。</p></div><span class="math-symbol">→</span><div><span class="micro">遮罩</span><div class="mask-strip"></div><p>0 不出现，1 出现，中间平滑过渡。</p></div><span class="math-symbol">→</span><div><span class="micro">材质</span><div class="surface-strip"></div><p>在这一区域混合涂层和露出的金属。</p></div></div><p class="diagram-caption">原理示意 · Houdini 确定结构，UE 材质完成最终显示</p></div>
-      <div class="folio"><span>AI × HOUDINI</span><span>11 / 22</span></div>
-    </div></section><section class="slide " id="s12" aria-labelledby="title-12" hidden><div class="wrap">
-      <div class="slide-top"><span>HOST / JOJO</span><span>随机也能回头找</span></div>
+      <div class="folio"><span>AI × HOUDINI × UE</span><span>11 / 21</span></div>
+    </div></section><section class="slide " id="s12" aria-labelledby="title-12"><div class="wrap">
+      <div class="slide-top"><span>12 / 21</span><span>随机也能回头找</span></div>
       <header data-enter><h2 id="title-12">B 不喜欢，<br>还能回到 A 吗？</h2><p class="lead">保留同一组输入和规则，就能重新得到同一组选择。</p></header>
       <div class="slide-body" data-enter><div class="seed-demo"><div class="switches"><button data-set="team" data-value="a" aria-pressed="false">方案 A</button><button data-set="team" data-value="b" aria-pressed="false">方案 B</button></div><div class="zone-map"><div class="fixed green">绿队基地</div><div class="middle"><div id="west" class="station green">中区西 · 绿队</div><span>中区归属</span><div id="east" class="station orange">中区东 · 橙队</div></div><div class="fixed orange">橙队基地</div></div><p class="diagram-caption">规则示意 · 点击只切换网页，不调用工程</p></div></div>
-      <div class="folio"><span>AI × HOUDINI</span><span>12 / 22</span></div>
-    </div></section><section class="slide light" id="s13" aria-labelledby="title-13" hidden><div class="wrap">
-      <div class="slide-top"><span>HOST / JOJO</span><span>把交接拆开看</span></div>
-      <header data-enter><h2 id="title-13">哪一步出错，<br>就回到哪一步查。</h2><p class="lead">下面按本项目的 Python 逻辑整理。</p></header>
+      <div class="folio"><span>AI × HOUDINI × UE</span><span>12 / 21</span></div>
+    </div></section><section class="slide light" id="s13" aria-labelledby="title-13"><div class="wrap">
+      <div class="slide-top"><span>13 / 21</span><span>把交接拆开看</span></div>
+      <header data-enter><h2 id="title-13">如果我出错了，<br>我能够不浪费 Token 快速定位我的错误吗？</h2><p class="lead">下面按本项目的 Python 逻辑整理。</p></header>
       <div class="slide-body" data-enter><div class="pipeline"><button data-set="pipe" data-value="0" aria-pressed="false"><span>01</span><b>选择参数</b><small>Seed → 范围内的值</small></button><button data-set="pipe" data-value="1" aria-pressed="false"><span>02</span><b>HDA Cook</b><small>计算新的几何</small></button><button data-set="pipe" data-value="2" aria-pressed="false"><span>03</span><b>Bake</b><small>交成 UE 网格资产</small></button><button data-set="pipe" data-value="3" aria-pressed="false"><span>04</span><b>接材质</b><small>核对 9 个槽</small></button><button data-set="pipe" data-value="4" aria-pressed="false"><span>05</span><b>PCG 与检查</b><small>候选通过后再替换</small></button></div><output id="pipe-readout" class="pipe-readout" aria-live="polite"></output><div class="formula"><code>长度 = 0.45 + 0.40 × u</code><span>u 是由 Seed、位置标识和控制项算出的 0–1 之间的数。</span></div><p class="diagram-caption">点步骤查看交接说明 · 流程示意，不是 UE 蓝图截图</p></div>
-      <div class="folio"><span>AI × HOUDINI</span><span>13 / 22</span></div>
-    </div></section><section class="slide " id="s14" aria-labelledby="title-14" hidden><div class="wrap">
-      <div class="slide-top"><span>HOST / JOJO</span><span>放进场景之前</span></div>
+      <div class="folio"><span>AI × HOUDINI × UE</span><span>13 / 21</span></div>
+    </div></section><section class="slide " id="s14" aria-labelledby="title-14"><div class="wrap">
+      <div class="slide-top"><span>14 / 21</span><span>放进场景之前</span></div>
       <header data-enter><h2 id="title-14">这张桌子，<br>真的放得下吗？</h2><p class="lead">先检查整把枪占的范围，再决定怎么摆。</p></header>
       <div class="slide-body" data-enter><div class="fit-layout"><div class="fit-diagram"><div class="table-plane"><div class="gun-bounds"><span>整枪包围盒</span></div><span class="table-label">桌面范围</span></div></div><div><div class="line-list"><div><b>摆放</b><p>允许小幅角度变化，也要继续留在桌面内。</p></div><div><b>检查</b><p>看完整模型的边界，不能只看中心点。</p></div><div><b>失败时</b><p>本次候选不提交，保留上一组结果。</p></div></div></div></div><p class="diagram-caption">容纳检查示意 · Python 计算与检查，原生 PCG 负责实例生成</p></div>
-      <div class="folio"><span>AI × HOUDINI</span><span>14 / 22</span></div>
-    </div></section><section class="slide " id="s15" aria-labelledby="title-15" hidden><div class="wrap">
-      <div class="slide-top"><span>HOST / JOJO</span><span>到编辑器里看</span></div>
-      <header data-enter><h2 id="title-15">只改一项，<br>看看其他地方有没有跟着乱。</h2><p class="lead">阵营 / 长度 / 粗细 / 磨损 / 线束 / 摆放</p></header>
-      <div class="slide-body" data-enter><div class="demo-stage"><figure class="photo "><img src="media/lecture_zone_West_0.png" alt="中区西侧武器补给台" width="1280" height="720" decoding="async"><figcaption>现有场景截图 · 现场演示切换到 UE</figcaption></figure><div class="demo-caption"><b>先看中区归属</b><p>再看造型、材质<br>最后回到原来的方案</p></div></div></div>
-      <div class="folio"><span>AI × HOUDINI</span><span>15 / 22</span></div>
-    </div></section><section class="slide light" id="s16" aria-labelledby="title-16" hidden><div class="wrap">
-      <div class="slide-top"><span>HOST / JOJO</span><span>费用怎么算</span></div>
+      <div class="folio"><span>AI × HOUDINI × UE</span><span>14 / 21</span></div>
+    </div></section><section class="slide " id="s15" aria-labelledby="title-15"><div class="wrap">
+      <div class="slide-top"><span>15 / 21</span><span>到编辑器里看</span></div>
+      <header data-enter><h2 id="title-15">当我们学会控制变量，<br>是不是事情会变好？</h2><p class="lead">阵营 / 长度 / 粗细 / 磨损 / 线束 / 摆放</p></header>
+      <div class="slide-body" data-enter><div class="demo-stage"><figure class="photo "><img src="media/ue-west.png" alt="中区西侧枪械近景" width="1280" height="720" decoding="async"><figcaption>当前主场景 · 现场演示切换到 UE</figcaption></figure><div class="demo-caption"><b>先看中区归属</b><p>再看造型、材质<br>最后回到原来的方案</p></div></div></div>
+      <div class="folio"><span>AI × HOUDINI × UE</span><span>15 / 21</span></div>
+    </div></section><section class="slide light" id="s16" aria-labelledby="title-16"><div class="wrap">
+      <div class="slide-top"><span>16 / 21</span><span>费用怎么算</span></div>
       <header data-enter><h2 id="title-16">这次尝试，<br>到底花了多少钱？</h2><p class="lead">先把订阅按项目使用的日期分摊。</p></header>
       <div class="slide-body" data-enter><div class="cost-window"><b>11.13 → 12.04</b><span>工程制作窗口 · 22 个日历日</span></div><div class="cost-table"><div><b>ChatGPT Plus</b><strong>19 天</strong><span>月费 × 19 ÷ 周期天数</span></div><div><b>ChatGPT Pro</b><strong>3 天</strong><span>12 月 2 日升级后计入</span></div><div><b>赠送的额度重置</b><strong>0</strong><span>没有额外付费</span></div></div><p class="cost-foot">Kimi 月付另计。金额与升级抵扣以账单为准；网页制作另列。<br>日历分摊是估算，不是 Token 实际扣费，也不代表订阅只用于本项目。</p></div>
-      <div class="folio"><span>AI × HOUDINI</span><span>16 / 22</span></div>
-    </div></section><section class="slide " id="s17" aria-labelledby="title-17" hidden><div class="wrap">
-      <div class="slide-top"><span>HOST / JOJO</span><span>账单之外</span></div>
+      <div class="folio"><span>AI × HOUDINI × UE</span><span>16 / 21</span></div>
+    </div></section><section class="slide " id="s17" aria-labelledby="title-17"><div class="wrap">
+      <div class="slide-top"><span>17 / 21</span><span>账单之外</span></div>
       <header data-enter><h2 id="title-17">反复返工的时间，<br>也得算进去。</h2><p class="lead">便宜的一次回答，可能还要花很久才能用。</p></header>
       <div class="slide-body" data-enter><div class="rework-line"><div><b>做错方向</b><p>接头没理解对，继续细化也要重来。</p></div><div><b>检查结果</b><p>它说完成，还需要我看图、看交接。</p></div><div><b>留下记录</b><p>哪些已经认可，下一次从哪里接着做。</p></div></div><div class="statement">我更关心：这次合作之后，<br>有没有留下一个能接着用的结果。</div></div>
-      <div class="folio"><span>AI × HOUDINI</span><span>17 / 22</span></div>
-    </div></section><section class="slide light" id="s18" aria-labelledby="title-18" hidden><div class="wrap">
-      <div class="slide-top"><span>HOST / JOJO</span><span>聊聊 Skill</span></div>
+      <div class="folio"><span>AI × HOUDINI × UE</span><span>17 / 21</span></div>
+    </div></section><section class="slide light" id="s18" aria-labelledby="title-18"><div class="wrap">
+      <div class="slide-top"><span>18 / 21</span><span>聊聊 Skill</span></div>
       <header data-enter><h2 id="title-18">装上一个 Skill，<br>就学会了吗？</h2><p class="lead">经验可以整理下来，具体项目还要具体判断。</p></header>
       <div class="slide-body" data-enter><div class="skill-layout"><div class="skill-folder"><span class="micro">SKILL / 一份工作说明</span><p>什么时候用<br>照什么步骤做<br>参考什么资料<br>用什么结果来检查</p></div><div class="skill-question"><p>换了一把枪，<br>原来的范围还合适吗？</p><p>换了一种审美，<br>原来的“好看”还成立吗？</p></div></div></div>
-      <div class="folio"><span>AI × HOUDINI</span><span>18 / 22</span></div>
-    </div></section><section class="slide " id="s19" aria-labelledby="title-19" hidden><div class="wrap">
-      <div class="slide-top"><span>HOST / JOJO</span><span>换成自己的项目</span></div>
-      <header data-enter><h2 id="title-19">这把枪之外，<br>你能带走哪一段？</h2><p class="lead">把已经稳定的做法留下来，再重新约定新的条件。</p></header>
+      <div class="folio"><span>AI × HOUDINI × UE</span><span>18 / 21</span></div>
+    </div></section><section class="slide " id="s19" aria-labelledby="title-19"><div class="wrap">
+      <div class="slide-top"><span>19 / 21</span><span>换成自己的项目</span></div>
+      <header data-enter><h2 id="title-19">除了这把百变的枪，<br>你还能得到什么？</h2><p class="lead">把已经稳定的做法留下来，再重新约定新的条件。</p></header>
       <div class="slide-body" data-enter><div class="reuse-layout"><div class="reuse-word">模型可以换。</div><div class="line-list"><div><b>可以沿用的做法</b><p>先做小样，再分段交接；新结果检查以后才替换。</p></div><div><b>需要重新约定的条件</b><p>模型怎样变化、材质怎么分、枢轴在哪里、要放进多大空间。</p></div></div></div></div>
-      <div class="folio"><span>AI × HOUDINI</span><span>19 / 22</span></div>
-    </div></section><section class="slide light" id="s20" aria-labelledby="title-20" hidden><div class="wrap">
-      <div class="slide-top"><span>HOST / JOJO</span><span>说回我们自己</span></div>
+      <div class="folio"><span>AI × HOUDINI × UE</span><span>19 / 21</span></div>
+    </div></section><section class="slide light" id="s20" aria-labelledby="title-20"><div class="wrap">
+      <div class="slide-top"><span>20 / 21</span><span>说回我们自己</span></div>
       <header data-enter><h2 id="title-20">别让学 AI，<br>又变成一次给自己打分。</h2><p class="lead">工具更新很快，人不需要跟着每天重新证明自己。</p></header>
       <div class="slide-body" data-enter><div class="closing-thought"><p>今天又出了一个新工具。<br>我没跟上，就已经落后了吗？</p><div class="thought-rule"></div><p>先看看手上的问题。<br>现在这一步，有没有更清楚一点？</p></div></div>
-      <div class="folio"><span>AI × HOUDINI</span><span>20 / 22</span></div>
-    </div></section><section class="slide " id="s21" aria-labelledby="title-21" hidden><div class="wrap">
-      <div class="slide-top"><span>HOST / JOJO</span><span>谢谢大家</span></div>
+      <div class="folio"><span>AI × HOUDINI × UE</span><span>20 / 21</span></div>
+    </div></section><section class="slide " id="s21" aria-labelledby="title-21"><div class="wrap">
+      <div class="slide-top"><span>21 / 21</span><span>谢谢大家</span></div>
       <header data-enter><h2 id="title-21">先做一件<br>你自己想做的事。</h2><p class="lead">可以很小，也可以慢一点。</p></header>
-      <div class="slide-body" data-enter><div class="end-layout"><p>做到一个地方，停下来看看。<br>觉得值得，就接着往下做。</p><div><img class="host-logo" src="media/host-logo.png" alt="HOST 活动标识"><span>JoJo / 李映娇</span></div></div></div>
-      <div class="folio"><span>AI × HOUDINI</span><span>21 / 22</span></div>
-    </div></section><section class="slide light" id="s22" aria-labelledby="title-22" hidden><div class="wrap">
-      <div class="slide-top"><span>HOST / JOJO</span><span>交流</span></div>
-      <header data-enter><h2 id="title-22">你现在想试的，<br>是哪一件事？</h2><p class="lead">也欢迎聊聊今天没有展开的地方。</p></header>
-      <div class="slide-body" data-enter><div class="qa-topics"><span>从美术转向工具制作</span><span>怎么和 AI 说明白</span><span>HDA 与 PCG 的交接</span><span>成本与返工</span></div><p class="qa-note">讲座网页与逐页讲稿<br><a href="https://liyingjojo99-code.github.io/houdini-pcg-talk/">liyingjojo99-code.github.io/houdini-pcg-talk</a></p></div>
-      <div class="folio"><span>AI × HOUDINI</span><span>22 / 22</span></div>
-    </div></section>
-<nav class="deck-nav" aria-label="演讲翻页"><button data-nav="prev" aria-label="上一页">←</button><span id="page-label">01 / 22</span><button data-nav="next" aria-label="下一页">→</button><button id="fullscreen" aria-label="全屏">⛶</button></nav></main>
+      <div class="slide-body" data-enter><div class="end-layout"><p>做到一个地方，停下来看看。<br>觉得值得，就接着往下做。</p><div><span>李映娇</span><a href="讲者稿.md">阅读讲稿 ↗</a></div></div><div class="end-orbit" aria-hidden="true"></div></div>
+      <div class="folio"><span>AI × HOUDINI × UE</span><span>21 / 21</span></div>
+    </div></section></main>
+<nav class="deck-nav" aria-label="演讲翻页"><button data-nav="prev" aria-label="上一页">←</button><span id="page-label">01 / 21</span><button data-nav="next" aria-label="下一页">→</button><button id="fullscreen" aria-label="全屏">⛶</button></nav>
 <noscript><div class="no-script">启用 JavaScript 后可翻页；也可阅读随包提供的《讲者稿.md》。</div></noscript>
-<script src="content.js?v=host-20261205"></script><script src="vendor/gsap.min.js"></script><script src="app.js?v=host-20261205"></script></body></html>
+<script src="content.js?v=fui-20261205"></script><script src="vendor/gsap.min.js"></script><script src="vendor/ScrollTrigger.min.js"></script><script src="app.js?v=fui-20261205"></script></body></html>

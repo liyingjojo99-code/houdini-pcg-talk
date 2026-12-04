@@ -4,7 +4,10 @@
   const $$ = s => [...document.querySelectorAll(s)];
   const lesson = window.LESSON;
   const presenting = document.body.classList.contains('presenter');
-  const channel = 'host-lecture-v2';
+  const channel = 'fui-lecture-v3';
+  const query = new URLSearchParams(location.search);
+  const story = !presenting && !query.has('linked') && !query.has('preview') && query.get('mode')!=='deck';
+  document.body.classList.add(story?'story-mode':'deck-mode');
   // file:// windows have opaque origins, so trust window handles and validate every payload.
   const targetOrigin = location.protocol === 'file:' ? '*' : location.origin;
   const parentWindow = window.opener || (window.parent !== window ? window.parent : null);
@@ -27,6 +30,7 @@
       if(key==='shape') state.side='0';
     }
     render();
+    if(story && key==='index') $$('.slide')[state.index].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
     if(presenting) broadcast();
     else send(parentWindow,'action',{key,value});
   }
@@ -84,14 +88,14 @@
   ];
   function renderAudience() {
     const changed=lastSlide!==state.index;
-    $$('.slide').forEach((el,i)=>{el.hidden=i!==state.index;});
+    $$('.slide').forEach((el,i)=>{el.hidden=!story&&i!==state.index;});
     const active=$$('.slide')[state.index];
     document.body.classList.toggle('on-light',active.classList.contains('light'));
     $('#page-label').textContent=`${String(state.index+1).padStart(2,'0')} / ${lesson.length}`;
     $$('[data-set]').forEach(b=>b.setAttribute('aria-pressed',String(state[b.dataset.set]===b.dataset.value)));
     const label=state.shape==='length'?(state.side==='0'?'A · 短枪管':'B · 长枪管'):(state.side==='0'?'A · 细枪管':'B · 粗枪管');
     swapImage('.shape-photo img',`media/lecture_compare_${state.shape}_${state.side}.png`,label,'#shape-status');
-    swapImage('.wear-photo img',`media/lecture_compare_wear_${state.wear}.png`,state.wear==='0'?'轻磨损':'重磨损','#wear-status');
+    swapImage('.wear-photo img',state.zoom==='1'?'media/wear-detail.png':`media/wear-${state.wear==='0'?'light':'heavy'}.png`,state.zoom==='1'?'端肩磨损近景 · 项目渲染记录':state.wear==='0'?'轻磨损 · 项目样件':'重磨损 · 项目样件','#wear-status');
     $('.wear-photo').classList.toggle('zoomed',state.zoom==='1');
     const swapped=state.team==='b';
     $('#west').className='station '+(swapped?'orange':'green');
@@ -99,7 +103,8 @@
     $('#east').className='station '+(swapped?'green':'orange');
     $('#east').textContent='中区东 · '+(swapped?'绿队':'橙队');
     $('#pipe-readout').textContent=pipelineText[Number(state.pipe)];
-    if(changed) {
+    $$('.chapter-links a').forEach(a=>a.classList.toggle('current', Number(a.hash.slice(2))-1<=state.index && state.index<({3:6,7:12,13:15,16:17,18:21}[Number(a.hash.slice(2))])));
+    if(changed && !story) {
       window.scrollTo(0,0);
       if(window.gsap && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         gsap.killTweensOf('[data-enter]');
@@ -153,7 +158,7 @@
     $('#slide-select').onchange=e=>dispatch('index',Number(e.target.value));
     $('#open-audience').onclick=()=>{
       connected=false;
-      audienceWindow=window.open('index.html?linked=1#s'+(state.index+1),'host-lecture-audience');
+      audienceWindow=window.open('index.html?linked=1#s'+(state.index+1),'fui-lecture-audience');
       connection();
       if(!audienceWindow) $('#connection').textContent='窗口被拦截，请允许本站弹出窗口后重试。';
       broadcast();
@@ -186,9 +191,44 @@
     document.body.classList.toggle('linked',new URLSearchParams(location.search).has('linked'));
     document.body.classList.toggle('is-preview',new URLSearchParams(location.search).has('preview'));
     $('#fullscreen').onclick=fullscreen;
-    ['length_0','length_1','thickness_0','thickness_1','wear_0','wear_1'].forEach(name=>prepareImage(`media/lecture_compare_${name}.png`).catch(()=>{}));
+    $('#view-mode').textContent=story?'演讲模式 ↗':'滚动阅读 ↗';
+    $('#view-mode').onclick=()=>{location.href=(story?'index.html?mode=deck':'index.html')+'#s'+(state.index+1);};
+    $$('.story-nav a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();dispatch('index',Number(a.hash.slice(2))-1);}));
+    ['length_0','length_1','thickness_0','thickness_1'].forEach(name=>prepareImage(`media/lecture_compare_${name}.png`).catch(()=>{}));
     send(parentWindow,'ready');
   }
   render();
+  if(story) setupStory();
+  function setupStory() {
+    const sections=$$('.slide'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    let frame=0;
+    // Scroll only changes the standalone reader. Linked windows retain deterministic page control.
+    function position() {
+      frame=0;
+      let index=0;
+      sections.forEach((s,i)=>{if(s.getBoundingClientRect().top<=innerHeight*.45) index=i;});
+      if(index!==state.index) {state.index=index;render();}
+      const max=document.documentElement.scrollHeight-innerHeight;
+      $('.scroll-progress').style.transform=`scaleX(${max>0?scrollY/max:0})`;
+    }
+    addEventListener('scroll',()=>{if(!frame) frame=requestAnimationFrame(position);},{passive:true});
+    if(window.gsap && window.ScrollTrigger) {
+      gsap.registerPlugin(ScrollTrigger);
+      gsap.matchMedia().add('(prefers-reduced-motion: no-preference)',()=>{
+        gsap.fromTo('#s1 header',{y:24,opacity:0},{y:0,opacity:1,duration:.8,ease:'power3.out'});
+        gsap.to('.hero-scene img',{yPercent:18,scale:1.1,ease:'none',scrollTrigger:{trigger:'#s1',start:'top top',end:'bottom top',scrub:true}});
+        gsap.to('.orbit-art',{rotation:35,scale:1.16,ease:'none',scrollTrigger:{trigger:'#s2',start:'top bottom',end:'bottom top',scrub:true}});
+        ['#s3 .duo .photo','#s5 .feedback>div','#s6 .bridge-grid article','#s18 .skill-layout>div'].forEach(selector=>{
+          $$(selector).forEach((el,i)=>gsap.fromTo(el,{x:i%2?60:-60,opacity:0},{x:0,opacity:1,duration:.75,ease:'power2.out',scrollTrigger:{trigger:el,start:'top 88%',toggleActions:'play none none reverse'}}));
+        });
+        gsap.fromTo('#s21 .wrap',{clipPath:'inset(42% 0 42% 0)'},{clipPath:'inset(0% 0 0% 0)',ease:'none',scrollTrigger:{trigger:'#s21',start:'top 85%',end:'top 12%',scrub:true}});
+        $$('#s13 .pipeline button').forEach((el,i)=>{
+          gsap.fromTo(el,{opacity:.8,y:30},{opacity:1,y:0,ease:'none',scrollTrigger:{trigger:'#s13 .pipeline',start:()=>`top ${85-i*8}%`,end:()=>`top ${65-i*8}%`,scrub:true}});
+        });
+      });
+    }
+    const initial=state.index;
+    requestAnimationFrame(()=>{if(initial>0) sections[initial].scrollIntoView({behavior:'instant'});position();});
+  }
   window.lecture={go:i=>dispatch('index',i),get current(){return state.index;},get state(){return {...state};},count:lesson.length};
 })();
