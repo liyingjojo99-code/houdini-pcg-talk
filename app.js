@@ -103,7 +103,7 @@
     $('#east').className='station '+(swapped?'green':'orange');
     $('#east').textContent='中区东 · '+(swapped?'绿队':'橙队');
     $('#pipe-readout').textContent=pipelineText[Number(state.pipe)];
-    $$('.chapter-links a').forEach(a=>a.classList.toggle('current', Number(a.hash.slice(2))-1<=state.index && state.index<({3:6,7:12,13:15,16:17,18:21}[Number(a.hash.slice(2))])));
+    $$('.chapter-links a').forEach(a=>a.classList.toggle('current', Number(a.hash.slice(2))-1<=state.index && state.index<({3:6,7:12,13:15,16:16,17:20}[Number(a.hash.slice(2))])));
     if(changed && !story) {
       window.scrollTo(0,0);
       if(window.gsap && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -218,10 +218,10 @@
         gsap.fromTo('#s1 header',{y:24,opacity:0},{y:0,opacity:1,duration:.8,ease:'power3.out'});
         gsap.to('.hero-scene img',{yPercent:18,scale:1.1,ease:'none',scrollTrigger:{trigger:'#s1',start:'top top',end:'bottom top',scrub:true}});
         gsap.to('.orbit-art',{rotation:35,scale:1.16,ease:'none',scrollTrigger:{trigger:'#s2',start:'top bottom',end:'bottom top',scrub:true}});
-        ['#s3 .duo .photo','#s5 .feedback>div','#s6 .bridge-grid article','#s18 .skill-layout>div'].forEach(selector=>{
+        ['#s3 .duo .photo','#s5 .feedback>div','#s6 .bridge-grid article','#s17 .skill-layout>div'].forEach(selector=>{
           $$(selector).forEach((el,i)=>gsap.fromTo(el,{x:i%2?60:-60,opacity:0},{x:0,opacity:1,duration:.75,ease:'power2.out',scrollTrigger:{trigger:el,start:'top 88%',toggleActions:'play none none reverse'}}));
         });
-        gsap.fromTo('#s21 .wrap',{clipPath:'inset(42% 0 42% 0)'},{clipPath:'inset(0% 0 0% 0)',ease:'none',scrollTrigger:{trigger:'#s21',start:'top 85%',end:'top 12%',scrub:true}});
+        gsap.fromTo('#s20 .wrap',{clipPath:'inset(42% 0 42% 0)'},{clipPath:'inset(0% 0 0% 0)',ease:'none',scrollTrigger:{trigger:'#s20',start:'top 85%',end:'top 12%',scrub:true}});
         $$('#s13 .pipeline button').forEach((el,i)=>{
           gsap.fromTo(el,{opacity:.8,y:30},{opacity:1,y:0,ease:'none',scrollTrigger:{trigger:'#s13 .pipeline',start:()=>`top ${85-i*8}%`,end:()=>`top ${65-i*8}%`,scrub:true}});
         });
