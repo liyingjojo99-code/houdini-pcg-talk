@@ -34,6 +34,7 @@ body{background:#07090b}button{transition:background .18s,color .18s,transform .
 @media(max-width:600px){.cover header{max-width:100%}.cover h1{font-size:78px}.cover .hero-signal{top:50%}.hero-scene img{object-position:57% center}.wear-comparison .photo img{transform:scale(1.2)}.material-feature .photo img{transform:scale(1.15)}}
 .shape-photo img{transform:scale(2.3);transform-origin:50% 44%}.shape-photo figcaption{z-index:2}.deck-nav button{min-height:44px}.end-layout a{display:inline-flex;align-items:center;min-height:44px}
 #s2 .slide-body{overflow:hidden}
+.cover h1 .engine-title{display:block;margin-top:.4em;font-size:.42em;line-height:1.2;letter-spacing:-.035em;white-space:nowrap}
 @media(max-width:600px){.shape-photo img{transform:scale(1.6)}}
 @media(max-width:600px){.hero-scene{background:#05090d}.hero-scene img{position:absolute;width:160%;height:auto;left:-54%;top:36%;object-fit:contain}.hero-shade{background:linear-gradient(180deg,#05090d 0%,#05090d00 35%,#05090d00 70%,#05090d 100%)}.cover .hero-signal{display:none}.cover .lead{padding:5px 0;background:linear-gradient(90deg,#05090df5,#05090d88,transparent);text-shadow:0 1px 4px #000}.story-mode .cover .hero-sign{padding-bottom:40px}}
 @media print{.story-nav,.deck-nav{display:none}.slide,.slide.light{padding-top:30px;break-after:page;min-height:100vh}.slide[hidden]{display:flex!important}.hero-scene img{transform:none!important}#s21 .wrap{clip-path:none!important}}
